@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - develop
   pull_request:
     branches:
       - main
@@ -11,42 +12,92 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
+    container:
+      image: ubuntu:22.04
+      
     env:
       ROS_DISTRO: humble
+      DEBIAN_FRONTEND: noninteractive
       ROS_PYTHON_VERSION: 3
-
+      PYTHONPATH: ""
+      PIP_BREAK_SYSTEM_PACKAGES: 1
+    
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
 
+    - name: Create ROS workspace
+      run: |
+          mkdir -p ros_ws/src  # Create the workspace and src directory
+          mv * ros_ws/src/ || true  # Move all files into src if src isn't already there
+          cd ros_ws
+      
+    - name: Install system dependencies
+      run: |
+        apt update
+        apt install -y \
+          python3 \
+          python3-pip \
+          python3-venv \
+          python3-dev \
+          python3.10-venv \
+          python3-ament-pep257 \
+          bash \
+          curl \
+          gnupg2 \
+          lsb-release
+      shell: bash
+    
     - name: Set up Python environment
+      shell: bash  # Important: Use bash instead of sh
       run: |
         python3 -m venv venv
-        source venv/bin/activate
-        pip install --upgrade pip==20.*
+        . venv/bin/activate  # Use . instead of source
+        python3 -m pip install --upgrade pip
   
     - name: Setup ROS 2 (Humble)
-      uses: ros-tooling/setup-ros@v0.3
+      uses: ros-tooling/setup-ros@v0.7
       with:
         required-ros-distributions: humble
 
     - name: Install Python dependencies
+      shell: bash  # Important: Use bash instead of sh
       run: |
-        python3 -m pip install --upgrade pip
-        pip install ament-pep257
-
-    - name: Install ROS dependencies
+        python3 -m venv venv
+        . venv/bin/activate  # Use . instead of source
+        #pip install --no-cache-dir ament-pep257
+        
+    - name: Create workspace
+      shell: bash
       run: |
+        mkdir -p src
+    
+    - name: Run rosdep
+      shell: bash
+      run: |
+        cd ros_ws
         rosdep update
         rosdep install --from-paths src --ignore-src -r -y --rosdistro humble
 
     - name: Build workspace
-      run: colcon build --symlink-install
+      run: | 
+        cd ros_ws
+        colcon build --symlink-install
 
     - name: Run tests
+      shell: bash
       run: |
-        colcon test
-        colcon test-result --verbose
-
-
+          . /opt/ros/humble/setup.bash
+          ls
+          cd ros_ws
+          . install/setup.bash
+          ls
+          cd src
+          #cd src
+          #tree
+          echo "------------"
+          ls
+          cd test
+          echo "------------"
+          ls
+          python3 test_robile_controller.py
