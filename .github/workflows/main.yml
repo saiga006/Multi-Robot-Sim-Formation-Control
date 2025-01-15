@@ -1,1 +1,52 @@
+name: ROS 2 CI Workflow
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    env:
+      ROS_DISTRO: humble
+      ROS_PYTHON_VERSION: 3
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python environment
+      run: |
+        python3 -m venv venv
+        source venv/bin/activate
+        pip install --upgrade pip==20.*
+  
+    - name: Setup ROS 2 (Humble)
+      uses: ros-tooling/setup-ros@v0.3
+      with:
+        required-ros-distributions: humble
+
+    - name: Install Python dependencies
+      run: |
+        python3 -m pip install --upgrade pip
+        pip install ament-pep257
+
+    - name: Install ROS dependencies
+      run: |
+        rosdep update
+        rosdep install --from-paths src --ignore-src -r -y --rosdistro humble
+
+    - name: Build workspace
+      run: colcon build --symlink-install
+
+    - name: Run tests
+      run: |
+        colcon test
+        colcon test-result --verbose
+
 
