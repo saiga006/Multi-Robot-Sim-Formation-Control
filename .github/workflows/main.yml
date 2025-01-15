@@ -63,8 +63,10 @@ jobs:
     - name: Install Python dependencies
       shell: bash  # Important: Use bash instead of sh
       run: |
-        python3 -m venv venv
-        . venv/bin/activate  # Use . instead of source
+        python3 -m pip install pybullet
+        python3 -m pip uninstall numpy
+        python3 -m pip install --only-binary :all: numpy==1.23.0
+        #. venv/bin/activate  # Use . instead of source
         #pip install --no-cache-dir ament-pep257
         
     - name: Create workspace
