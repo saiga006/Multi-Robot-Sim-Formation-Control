@@ -59,7 +59,7 @@ def run_robot_with_caster_simulation():
     pybullet.setAdditionalSearchPath(pybullet_data.getDataPath())
 
     plane_id = pybullet.loadURDF("plane.urdf")
-    robot_id = pybullet.loadURDF("/home/sunesh/ros2_ws/src/robile_pybullet/robile_pybullet/robile3_config.urdf", [0, 0, 0.1])
+    robot_id = pybullet.loadURDF("/home/saiga/ros2_ws/src/robile_pybullet/robile_pybullet/robile3_config.urdf", [0, 0, 0.1])
 
     pybullet.setGravity(0, 0, -9.8)
     pybullet.setTimeStep(1. / 240)
