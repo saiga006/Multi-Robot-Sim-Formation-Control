@@ -2,6 +2,17 @@
 
 A PyBullet-based simulation environment for Robile platform with multi-robot formation using PID based controller.
 
+## Output
+
+
+https://github.com/user-attachments/assets/73869242-e709-4111-b2f7-d5ad3dfba59b
+
+
+https://github.com/user-attachments/assets/effdfa27-35e3-4c4b-8e42-0b26bda19312
+<img width="3840" height="2160" alt="Ci_cd_multi_robot" src="https://github.com/user-attachments/assets/ac8126c7-b44c-48f7-9075-d9d84fa6d5df" />
+
+
+
 ## Overview
 
  It provides a complete simulation framework for Robile robotic platforms using the PyBullet physics engine with unit testcases and Github CI/CD setup. This package allows for the simulation of individual Robile robots as well as multiple robots in formation configurations such as a leader - follower pattern (V-formation).
